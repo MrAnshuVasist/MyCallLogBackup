@@ -19,6 +19,8 @@ object GmailSender {
     private const val ENDPOINT = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
     private const val MESSAGES_ENDPOINT = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 
+    data class SendResult(val cleanupWarning: String? = null)
+
     /** Returns a short access token. May throw UserRecoverableAuthException (needs consent UI). */
     fun getToken(ctx: Context, accountName: String): String =
         GoogleAuthUtil.getToken(ctx, Account(accountName, "com.google"), SCOPE)
@@ -31,7 +33,7 @@ object GmailSender {
         body: String,
         attachmentName: String,
         attachment: ByteArray
-    ) {
+    ): SendResult {
         val token = getToken(ctx, accountName)
         val raw = Base64.encodeToString(
             buildMime(to, subject, body, attachmentName, attachment),
@@ -58,6 +60,17 @@ object GmailSender {
             if (code !in 200..299) {
                 val err = conn.errorStream?.bufferedReader()?.readText()?.take(300) ?: ""
                 throw IllegalStateException("Gmail API error $code $err")
+            }
+            val messageId = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                .optString("id")
+            if (messageId.isBlank()) {
+                return SendResult("Gmail sent the backup but did not return its message ID.")
+            }
+            return try {
+                gmailRequest(token, "POST", "$MESSAGES_ENDPOINT/$messageId/trash")
+                SendResult()
+            } catch (e: Exception) {
+                SendResult(e.message ?: "Gmail could not move the backup email to Trash.")
             }
         } finally {
             conn.disconnect()

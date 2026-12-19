@@ -167,7 +167,12 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 btnSync.isEnabled = true
                 when (outcome) {
-                    is SyncOutcome.Success -> tvStatus.text = "Done: ${outcome.count} entries sent"
+                    is SyncOutcome.Success -> tvStatus.text = when {
+                        outcome.cleanupWarning != null ->
+                            getString(R.string.sync_cleanup_warning, outcome.cleanupWarning)
+                        outcome.count == 0 -> getString(R.string.sync_no_new_entries)
+                        else -> getString(R.string.sync_complete, outcome.count)
+                    }
                     is SyncOutcome.Failure -> tvStatus.text = "Failed: ${outcome.message}"
                     is SyncOutcome.NeedsConsent -> {
                         tvStatus.text = "Approve Google access, then tap Sync Now again"
@@ -226,7 +231,7 @@ class MainActivity : AppCompatActivity() {
         val rows = logs.map {
             val time = DateFormat.format("dd MMM yyyy, HH:mm", Date(it.timestamp))
             val result = if (it.success) "Success" else "Failed"
-            val detail = if (it.success) "" else "\n${it.message}"
+            val detail = if (it.message == "OK") "" else "\n${it.message}"
             "$time - ${it.count} entries - $result$detail"
         }
         lvLogs.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, rows)

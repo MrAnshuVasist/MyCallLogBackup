@@ -28,7 +28,7 @@ Note: in Testing mode Google expires the approval after 7 days; if an action nee
 1. First launch: read the rationale screen, tap Continue, allow call log access.
 2. Enter the destination email, tap **Choose Google account** and approve the requested Gmail access.
 3. Pick Daily / Every 6 hours / Manual only, or tap **Sync Now**.
-4. To clear this app's sent backup emails, tap **Clear App Sent Emails** and confirm. Matching backup messages are moved to Gmail Trash; other sent messages are untouched.
+4. After a successful send, the app automatically moves that backup email to Gmail Trash. To clear older app backup emails, tap **Clear App Sent Emails** and confirm. Other sent messages are untouched.
 
 Each sync sends only calls newer than the last successful backup.
 

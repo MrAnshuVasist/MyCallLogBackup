@@ -11,7 +11,7 @@ import java.util.Date
 import java.util.Locale
 
 sealed class SyncOutcome {
-    data class Success(val count: Int) : SyncOutcome()
+    data class Success(val count: Int, val cleanupWarning: String? = null) : SyncOutcome()
     data class Failure(val message: String) : SyncOutcome()
     /** Google needs the user to approve access once; launch [intent] from an Activity. */
     data class NeedsConsent(val intent: Intent?) : SyncOutcome()
@@ -32,7 +32,15 @@ object SyncRunner {
 
         when (outcome) {
             is SyncOutcome.Success ->
-                Prefs.addLog(app, SyncLogEntry(System.currentTimeMillis(), outcome.count, true, "OK"))
+                Prefs.addLog(
+                    app,
+                    SyncLogEntry(
+                        System.currentTimeMillis(),
+                        outcome.count,
+                        true,
+                        outcome.cleanupWarning ?: "OK"
+                    )
+                )
             is SyncOutcome.Failure ->
                 Prefs.addLog(app, SyncLogEntry(System.currentTimeMillis(), 0, false, outcome.message))
             is SyncOutcome.NeedsConsent ->
@@ -61,7 +69,7 @@ object SyncRunner {
         // UTF-8 BOM so Excel opens non-ASCII names correctly.
         val csv = "\uFEFF" + CallLogReader.toCsv(entries)
         val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
-        GmailSender.send(
+        val sendResult = GmailSender.send(
             ctx = ctx,
             accountName = account,
             to = to,
@@ -70,8 +78,8 @@ object SyncRunner {
             attachmentName = "call_log_$stamp.csv",
             attachment = csv.toByteArray(Charsets.UTF_8)
         )
-        // Only advance the marker after the mail was accepted by Gmail.
+        // The message is already sent even if moving it to Trash failed; don't resend it.
         Prefs.setLastSynced(ctx, entries.maxOf { it.dateMillis })
-        return SyncOutcome.Success(entries.size)
+        return SyncOutcome.Success(entries.size, sendResult.cleanupWarning)
     }
 }
