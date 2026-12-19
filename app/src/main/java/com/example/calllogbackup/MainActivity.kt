@@ -2,10 +2,12 @@ package com.example.calllogbackup
 
 import android.Manifest
 import android.accounts.AccountManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -51,6 +53,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        findViewById<View>(R.id.rootLayout).applySystemBarInsets()
+
         etEmail = findViewById(R.id.etEmail)
         tvAccount = findViewById(R.id.tvAccount)
         tvStatus = findViewById(R.id.tvStatus)
@@ -58,6 +62,7 @@ class MainActivity : AppCompatActivity() {
         lvLogs = findViewById(R.id.lvLogs)
         btnSync = findViewById(R.id.btnSync)
         rgFreq = findViewById(R.id.rgFreq)
+        updateLauncherButton()
 
         etEmail.setText(Prefs.getEmail(this))
         showAccount()
@@ -85,6 +90,9 @@ class MainActivity : AppCompatActivity() {
         btnSync.setOnClickListener { runSync(consentOnly = false) }
         findViewById<Button>(R.id.btnClearSent).setOnClickListener {
             confirmClearAppEmails()
+        }
+        findViewById<Button>(R.id.btnHideApp).setOnClickListener {
+            toggleLauncherIcon()
         }
     }
 
@@ -224,6 +232,47 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun launcherComponent() = ComponentName(packageName, "$packageName.AppLauncher")
+
+    private fun launcherIconIsHidden() =
+        packageManager.getComponentEnabledSetting(launcherComponent()) ==
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+
+    private fun updateLauncherButton() {
+        findViewById<Button>(R.id.btnHideApp).setText(
+            if (launcherIconIsHidden()) R.string.btn_show_app_icon else R.string.btn_hide_app_icon
+        )
+    }
+
+    private fun toggleLauncherIcon() {
+        val component = launcherComponent()
+        if (launcherIconIsHidden()) {
+            packageManager.setComponentEnabledSetting(
+                component,
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                PackageManager.DONT_KILL_APP
+            )
+            updateLauncherButton()
+            Toast.makeText(this, R.string.app_icon_visible, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.hide_app_confirm_title)
+            .setMessage(R.string.hide_app_confirm_message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.hide_app_confirm_button) { _, _ ->
+                packageManager.setComponentEnabledSetting(
+                    component,
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP
+                )
+                Toast.makeText(this, R.string.app_icon_hidden, Toast.LENGTH_LONG).show()
+                finish()
+            }
+            .show()
     }
 
     private fun refreshLogs() {

@@ -20,6 +20,14 @@
     <string name="sync_no_new_entries">Done: no new entries to send</string>
     <string name="sync_cleanup_warning">Backup was sent and sync saved, but the email could not be moved to Trash: %1$s</string>
     <string name="btn_clear_sent">Clear App Sent Emails</string>
+    <string name="btn_hide_app_icon">Hide App Icon</string>
+    <string name="btn_show_app_icon">Show App Icon</string>
+    <string name="tile_open_app">Open My Call Log Backup</string>
+    <string name="hide_app_confirm_title">Hide app icon?</string>
+    <string name="hide_app_confirm_message">First add the My Call Log Backup tile to Quick Settings: swipe down twice, tap Edit, then add the tile. After hiding, use that tile to open this app. This hides only the launcher icon; it does not prevent uninstalling from Settings or Play Store.</string>
+    <string name="hide_app_confirm_button">Hide Icon</string>
+    <string name="app_icon_hidden">App icon hidden. Open it from your Quick Settings tile.</string>
+    <string name="app_icon_visible">App icon is visible again.</string>
     <string name="clear_sent_confirm_title">Clear sent backup emails?</string>
     <string name="clear_sent_confirm_message">This moves emails sent by My Call Log Backup to Gmail Trash. Other sent messages are not affected. You can restore these emails from Trash.</string>
     <string name="clear_sent_confirm_button">Move to Trash</string>

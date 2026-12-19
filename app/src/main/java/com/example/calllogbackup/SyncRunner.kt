@@ -20,6 +20,7 @@ sealed class SyncOutcome {
 /** Shared by the WorkManager worker and the "Sync Now" button. Must run off the main thread. */
 object SyncRunner {
 
+    @Synchronized
     fun run(ctx: Context): SyncOutcome {
         val app = ctx.applicationContext
         val outcome = try {

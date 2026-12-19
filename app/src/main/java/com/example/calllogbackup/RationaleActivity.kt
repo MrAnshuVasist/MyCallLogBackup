@@ -24,6 +24,7 @@ class RationaleActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_rationale)
+        findViewById<android.view.View>(R.id.rootLayout).applySystemBarInsets()
         findViewById<Button>(R.id.btnContinue).setOnClickListener {
             // INTERNET is a normal permission granted at install time; only the call log needs a dialog.
             permissionLauncher.launch(Manifest.permission.READ_CALL_LOG)
