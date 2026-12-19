@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">My Call Log Backup</string>
+
+    <string name="rationale_title">Why this app needs access</string>
+    <string name="rationale_body">My Call Log Backup copies your own call history into a CSV file and emails it to the address you choose, so you keep a backup.\n\n• Call log permission: needed to read your calls (number, name, type, duration, time).\n• Gmail access: needed to send backup emails and move only this app\'s backup emails to Trash when you tap Clear App Sent Emails.\n• Internet permission: needed for Gmail. It is granted automatically at install time.\n\nYour call log is only sent to the email address you enter, from the Google account you pick on this phone. Nothing is sent to any other server.</string>
+    <string name="rationale_continue">Continue</string>
+    <string name="rationale_denied">Call log permission denied. The app cannot back up your calls without it.</string>
+
+    <string name="label_destination">Destination email</string>
+    <string name="label_account">Sending Google account</string>
+    <string name="btn_pick_account">Choose Google account</string>
+    <string name="account_none">No account selected</string>
+    <string name="label_frequency">Sync frequency</string>
+    <string name="freq_daily">Daily</string>
+    <string name="freq_6h">Every 6 hours</string>
+    <string name="freq_manual">Manual only</string>
+    <string name="btn_sync_now">Sync Now</string>
+    <string name="btn_clear_sent">Clear App Sent Emails</string>
+    <string name="clear_sent_confirm_title">Clear sent backup emails?</string>
+    <string name="clear_sent_confirm_message">This moves emails sent by My Call Log Backup to Gmail Trash. Other sent messages are not affected. You can restore these emails from Trash.</string>
+    <string name="clear_sent_confirm_button">Move to Trash</string>
+    <string name="clear_sent_in_progress">Finding app backup emails...</string>
+    <string name="clear_sent_complete">Moved %1$d app email(s) to Trash</string>
+    <string name="clear_sent_access_needed">Approve the requested Gmail access, then try again</string>
+    <string name="clear_sent_failed">Could not clear app emails: %1$s</string>
+    <string name="label_history">Sync history</string>
+    <string name="history_empty">No syncs yet</string>
+</resources>
