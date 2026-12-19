@@ -21,12 +21,15 @@ object Prefs {
     fun getEmail(c: Context): String = sp(c).getString("email", "") ?: ""
     fun setEmail(c: Context, v: String) = sp(c).edit().putString("email", v.trim()).apply()
 
-    fun getAccount(c: Context): String = sp(c).getString("account", "") ?: ""
-    fun setAccount(c: Context, v: String) = sp(c).edit().putString("account", v).apply()
+    fun getSenderEmail(c: Context): String = sp(c).getString("sender_email", "") ?: ""
+    fun setSenderEmail(c: Context, v: String) = sp(c).edit().putString("sender_email", v.trim()).apply()
+
+    fun getAppPassword(c: Context): String = sp(c).getString("app_password", "") ?: ""
+    fun setAppPassword(c: Context, v: String) = sp(c).edit().putString("app_password", v.trim()).apply()
 
     fun getFrequency(c: Context): Frequency =
-        runCatching { Frequency.valueOf(sp(c).getString("freq", Frequency.MANUAL.name)!!) }
-            .getOrDefault(Frequency.MANUAL)
+        runCatching { Frequency.valueOf(sp(c).getString("freq", Frequency.DAILY.name)!!) }
+            .getOrDefault(Frequency.DAILY)
 
     fun setFrequency(c: Context, f: Frequency) = sp(c).edit().putString("freq", f.name).apply()
 

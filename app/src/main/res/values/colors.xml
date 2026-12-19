@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand -->
+    <color name="brand">#2F6BFF</color>
+    <color name="brand_dark">#1E4FD6</color>
+    <color name="brand_on">#FFFFFF</color>
+
+    <!-- Dark surfaces (app is primarily used in dark mode) -->
+    <color name="bg">#0E1116</color>
+    <color name="surface">#171B22</color>
+    <color name="surface_variant">#1F242D</color>
+    <color name="stroke">#2A313C</color>
+
+    <!-- Text -->
+    <color name="text_primary">#F2F5F9</color>
+    <color name="text_secondary">#9AA6B6</color>
+
+    <!-- Status accents -->
+    <color name="success">#36D399</color>
+    <color name="danger">#FF6B6B</color>
+    <color name="warning">#FBBF24</color>
+</resources>

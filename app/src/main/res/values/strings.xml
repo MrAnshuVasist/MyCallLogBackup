@@ -1,40 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">My Call Log Backup</string>
+    <string name="app_tagline">Email your call log to yourself, automatically.</string>
 
     <string name="rationale_title">Why this app needs access</string>
-    <string name="rationale_body">My Call Log Backup copies your own call history into a CSV file and emails it to the address you choose, so you keep a backup.\n\n• Call log permission: needed to read your calls (number, name, type, duration, time).\n• Gmail access: needed to send backup emails and automatically move each sent backup email to Trash. You can also clear older app backup emails with the Clear App Sent Emails button.\n• Internet permission: needed for Gmail. It is granted automatically at install time.\n\nYour call log is only sent to the email address you enter, from the Google account you pick on this phone. Nothing is sent to any other server.</string>
+    <string name="rationale_body">My Call Log Backup copies your own call history into a CSV file and emails it to the address shown in the app, so you keep a backup.\n\n• Call log permission: needed to read your calls (number, name, type, duration, time).\n• Internet permission: needed to send the backup email. It is granted automatically at install time.\n\nYour call log is only sent to the destination email shown on the main screen, from the Gmail account configured for sending. Nothing is sent to any other server.</string>
     <string name="rationale_continue">Continue</string>
     <string name="rationale_denied">Call log permission denied. The app cannot back up your calls without it.</string>
 
     <string name="label_destination">Destination email</string>
-    <string name="label_account">Sending Google account</string>
-    <string name="btn_pick_account">Choose Google account</string>
-    <string name="account_none">No account selected</string>
+    <string name="label_sender">Sending Gmail (via App Password)</string>
+    <string name="hint_sender">sender@gmail.com</string>
+    <string name="hint_app_password">16-character App Password</string>
+    <string name="sender_note_howto">On the sending Gmail: turn on 2-Step Verification, then create an App Password at myaccount.google.com/apppasswords and paste it above. No Google Cloud setup is needed.</string>
+    <string name="sender_note_configured">Sender is configured in this build. The call log is emailed to the destination above.</string>
+
     <string name="label_frequency">Sync frequency</string>
     <string name="freq_daily">Daily</string>
     <string name="freq_6h">Every 6 hours</string>
     <string name="freq_manual">Manual only</string>
+
     <string name="btn_sync_now">Sync Now</string>
-    <string name="sync_complete">Done: %1$d entries sent. The backup email was moved to Trash.</string>
-    <string name="sync_no_new_entries">Done: no new entries to send</string>
-    <string name="sync_cleanup_warning">Backup was sent and sync saved, but the email could not be moved to Trash: %1$s</string>
-    <string name="btn_clear_sent">Clear App Sent Emails</string>
-    <string name="btn_hide_app_icon">Hide App Icon</string>
-    <string name="btn_show_app_icon">Show App Icon</string>
-    <string name="tile_open_app">Open My Call Log Backup</string>
-    <string name="hide_app_confirm_title">Hide app icon?</string>
-    <string name="hide_app_confirm_message">First add the My Call Log Backup tile to Quick Settings: swipe down twice, tap Edit, then add the tile. After hiding, use that tile to open this app. This hides only the launcher icon; it does not prevent uninstalling from Settings or Play Store.</string>
-    <string name="hide_app_confirm_button">Hide Icon</string>
-    <string name="app_icon_hidden">App icon hidden. Open it from your Quick Settings tile.</string>
-    <string name="app_icon_visible">App icon is visible again.</string>
-    <string name="clear_sent_confirm_title">Clear sent backup emails?</string>
-    <string name="clear_sent_confirm_message">This moves emails sent by My Call Log Backup to Gmail Trash. Other sent messages are not affected. You can restore these emails from Trash.</string>
-    <string name="clear_sent_confirm_button">Move to Trash</string>
-    <string name="clear_sent_in_progress">Finding app backup emails...</string>
-    <string name="clear_sent_complete">Moved %1$d app email(s) to Trash</string>
-    <string name="clear_sent_access_needed">Approve the requested Gmail access, then try again</string>
-    <string name="clear_sent_failed">Could not clear app emails: %1$s</string>
+    <string name="status_ready">Ready. Tap Sync Now to send a backup.</string>
+    <string name="status_syncing">Syncing…</string>
+    <string name="sync_complete">Done: %1$d entries sent.</string>
+    <string name="sync_no_new_entries">Done: no new entries to send.</string>
+    <string name="sync_failed">Failed: %1$s</string>
+
     <string name="label_history">Sync history</string>
     <string name="history_empty">No syncs yet</string>
+    <string name="log_success">%1$d entries sent</string>
+    <string name="log_failed">Failed</string>
 </resources>

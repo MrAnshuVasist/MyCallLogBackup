@@ -29,17 +29,6 @@
             </intent-filter>
         </activity-alias>
 
-        <service
-            android:name=".AppLauncherTileService"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/tile_open_app"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
-
         <activity
             android:name=".RationaleActivity"
             android:exported="false" />

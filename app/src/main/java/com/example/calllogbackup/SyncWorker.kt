@@ -14,9 +14,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
 
     override fun doWork(): Result = when (SyncRunner.run(applicationContext)) {
         is SyncOutcome.Success -> Result.success()
-        // Transient failures retry with WorkManager's backoff; consent/config problems do not.
+        // Transient failures (e.g. no network) retry with WorkManager's backoff.
         is SyncOutcome.Failure -> if (runAttemptCount < 3) Result.retry() else Result.success()
-        is SyncOutcome.NeedsConsent -> Result.success()
     }
 
     companion object {

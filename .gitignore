@@ -3,3 +3,6 @@
 local.properties
 *.keystore
 *.jks
+
+# Developer-only sender credentials (never commit)
+secrets.properties
