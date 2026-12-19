@@ -149,7 +149,7 @@ class MainActivity : AppCompatActivity() {
             if (consentOnly) {
                 // Only request a token; do not send mail.
                 val account = Prefs.getAccount(this)
-                val msg: String
+                var msg: String
                 var consent: Intent? = null
                 try {
                     GmailSender.getToken(this, account)
