@@ -151,6 +151,16 @@
                     android:orientation="vertical">
 
                     <RadioButton
+                        android:id="@+id/rbHourly"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="@color/brand"
+                        android:paddingVertical="6dp"
+                        android:text="@string/freq_hourly"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp" />
+
+                    <RadioButton
                         android:id="@+id/rbDaily"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

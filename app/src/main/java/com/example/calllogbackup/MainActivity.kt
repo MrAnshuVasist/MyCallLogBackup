@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity() {
 
         rgFreq.setOnCheckedChangeListener { _, id ->
             val f = when (id) {
+                R.id.rbHourly -> Frequency.HOURLY
                 R.id.rbDaily -> Frequency.DAILY
                 R.id.rb6h -> Frequency.EVERY_6H
                 else -> Frequency.MANUAL
@@ -114,6 +115,7 @@ class MainActivity : AppCompatActivity() {
     private fun showFrequency() {
         rgFreq.check(
             when (Prefs.getFrequency(this)) {
+                Frequency.HOURLY -> R.id.rbHourly
                 Frequency.DAILY -> R.id.rbDaily
                 Frequency.EVERY_6H -> R.id.rb6h
                 Frequency.MANUAL -> R.id.rbManual

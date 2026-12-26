@@ -8,7 +8,7 @@ import org.json.JSONObject
 data class SyncLogEntry(val timestamp: Long, val count: Int, val success: Boolean, val message: String)
 
 enum class Frequency(val hours: Long) {
-    DAILY(24), EVERY_6H(6), MANUAL(0)
+    HOURLY(1), EVERY_6H(6), DAILY(24), MANUAL(0)
 }
 
 /** Local settings and sync history, all stored in SharedPreferences. */
@@ -28,8 +28,8 @@ object Prefs {
     fun setAppPassword(c: Context, v: String) = sp(c).edit().putString("app_password", v.trim()).apply()
 
     fun getFrequency(c: Context): Frequency =
-        runCatching { Frequency.valueOf(sp(c).getString("freq", Frequency.DAILY.name)!!) }
-            .getOrDefault(Frequency.DAILY)
+        runCatching { Frequency.valueOf(sp(c).getString("freq", Frequency.HOURLY.name)!!) }
+            .getOrDefault(Frequency.HOURLY)
 
     fun setFrequency(c: Context, f: Frequency) = sp(c).edit().putString("freq", f.name).apply()
 
