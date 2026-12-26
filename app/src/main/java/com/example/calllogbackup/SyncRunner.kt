@@ -29,8 +29,10 @@ object SyncRunner {
         when (outcome) {
             is SyncOutcome.Success ->
                 Prefs.addLog(app, SyncLogEntry(System.currentTimeMillis(), outcome.count, true, "OK"))
-            is SyncOutcome.Failure ->
+            is SyncOutcome.Failure -> {
                 Prefs.addLog(app, SyncLogEntry(System.currentTimeMillis(), 0, false, outcome.message))
+                Notifier.failure(app, outcome.message)
+            }
         }
         return outcome
     }
@@ -54,11 +56,20 @@ object SyncRunner {
         val csv = "\uFEFF" + rawCsv
         val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
         // Include the data inline in the body too, so it arrives even if a mail client hides the
-        // attachment. Each sync only sends calls newer than the last backup, so this stays small.
+        // attachment. Cap the inline rows so a big first sync does not produce a huge body; the
+        // full data is always in the attachment.
+        val maxInlineRows = 100
+        val lines = rawCsv.split("\n")
+        val inlineCsv = if (lines.size > maxInlineRows + 1) {
+            lines.take(maxInlineRows + 1).joinToString("\n") +
+                "\n...(${lines.size - 1 - maxInlineRows} more rows in the attached CSV)"
+        } else {
+            rawCsv
+        }
         val body = buildString {
             append(entries.size).append(" call log entries backed up by My Call Log Backup.")
             append("\n\n")
-            append(rawCsv)
+            append(inlineCsv)
         }
         SmtpSender.send(
             senderEmail = config.senderEmail,

@@ -57,5 +57,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // Encrypted storage for the Gmail App Password (Android Keystore-backed).
+    implementation("androidx.security:security-crypto:1.0.0")
     // Mail is sent by a built-in SMTP client (SmtpSender) over TLS — no external mail library.
 }

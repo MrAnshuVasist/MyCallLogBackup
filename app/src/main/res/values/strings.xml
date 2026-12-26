@@ -28,6 +28,11 @@
     <string name="sync_no_new_entries">Done: no new entries to send.</string>
     <string name="sync_failed">Failed: %1$s</string>
 
+    <string name="label_background">Background delivery</string>
+    <string name="battery_help">Allow the app to run in the background so scheduled backups are not killed by battery saver.</string>
+    <string name="btn_allow_background">Allow background running</string>
+    <string name="battery_ok">Background running is allowed ✓</string>
+
     <string name="label_history">Sync history</string>
     <string name="history_empty">No syncs yet</string>
     <string name="log_success">%1$d entries sent</string>

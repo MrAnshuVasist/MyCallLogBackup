@@ -1,9 +1,14 @@
 package com.example.calllogbackup
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.View
 import android.widget.Button
@@ -12,8 +17,10 @@ import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.material.card.MaterialCardView
 import java.util.Date
 import java.util.concurrent.Executors
 
@@ -28,7 +35,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var llLogs: LinearLayout
     private lateinit var btnSync: Button
     private lateinit var rgFreq: RadioGroup
+    private lateinit var cardBattery: MaterialCardView
+    private lateinit var tvBattery: TextView
+    private lateinit var btnBattery: Button
     private val io = Executors.newSingleThreadExecutor()
+
+    private val notifPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,11 +58,17 @@ class MainActivity : AppCompatActivity() {
         llLogs = findViewById(R.id.llLogs)
         btnSync = findViewById(R.id.btnSync)
         rgFreq = findViewById(R.id.rgFreq)
+        cardBattery = findViewById(R.id.cardBattery)
+        tvBattery = findViewById(R.id.tvBattery)
+        btnBattery = findViewById(R.id.btnBattery)
 
         bindFields()
         showFrequency()
-        // Register the background job so backups run automatically (default: Daily).
+        // Register the background job so backups run automatically (default: Every hour).
         SyncWorker.schedule(this)
+        requestNotificationPermission()
+
+        btnBattery.setOnClickListener { requestIgnoreBatteryOptimizations() }
 
         rgFreq.setOnCheckedChangeListener { _, id ->
             val f = when (id) {
@@ -76,6 +95,42 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refreshLogs()
+        updateBatteryCard()
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun isIgnoringBatteryOptimizations(): Boolean {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        return pm.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    private fun updateBatteryCard() {
+        if (isIgnoringBatteryOptimizations()) {
+            tvBattery.text = getString(R.string.battery_ok)
+            btnBattery.visibility = View.GONE
+        } else {
+            tvBattery.text = getString(R.string.battery_help)
+            btnBattery.visibility = View.VISIBLE
+        }
+    }
+
+    private fun requestIgnoreBatteryOptimizations() {
+        try {
+            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                .setData(Uri.parse("package:$packageName"))
+            startActivity(intent)
+        } catch (e: Exception) {
+            // Some OEMs lack this screen; fall back to the general battery settings.
+            runCatching { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+        }
     }
 
     override fun onPause() {
