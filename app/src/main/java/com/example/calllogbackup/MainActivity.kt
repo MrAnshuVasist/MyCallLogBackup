@@ -82,6 +82,27 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnSync.setOnClickListener { runSync() }
+        findViewById<Button>(R.id.btnOpenAppPw).setOnClickListener { openAppPasswordPage() }
+        findViewById<Button>(R.id.btnPastePw).setOnClickListener { pasteAppPassword() }
+    }
+
+    private fun openAppPasswordPage() {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://myaccount.google.com/apppasswords"))
+        runCatching { startActivity(intent) }
+            .onFailure { Toast.makeText(this, "No browser found", Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun pasteAppPassword() {
+        val clip = (getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+            .primaryClip
+        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
+        if (text.isNullOrBlank()) {
+            Toast.makeText(this, R.string.pw_clip_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        etAppPassword.setText(text)
+        Prefs.setAppPassword(this, text)
+        Toast.makeText(this, R.string.pw_pasted, Toast.LENGTH_SHORT).show()
     }
 
     override fun onStart() {
@@ -147,6 +168,7 @@ class MainActivity : AppCompatActivity() {
             etAppPassword.setText("••••••••••••")
             etSender.isEnabled = false
             etAppPassword.isEnabled = false
+            findViewById<View>(R.id.llAppPwActions).visibility = View.GONE
             tvSenderNote.text = getString(R.string.sender_note_configured)
         } else {
             etSender.setText(Prefs.getSenderEmail(this))

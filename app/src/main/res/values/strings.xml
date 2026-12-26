@@ -12,7 +12,11 @@
     <string name="label_sender">Sending Gmail (via App Password)</string>
     <string name="hint_sender">sender@gmail.com</string>
     <string name="hint_app_password">16-character App Password</string>
-    <string name="sender_note_howto">On the sending Gmail: turn on 2-Step Verification, then create an App Password at myaccount.google.com/apppasswords and paste it above. No Google Cloud setup is needed.</string>
+    <string name="sender_note_howto">Steps: tap Create App Password, make one on Google (2-Step Verification must be on), copy it, come back and tap Paste. No typing, no Google Cloud setup.</string>
+    <string name="btn_create_apppw">Create App Password</string>
+    <string name="btn_paste">Paste</string>
+    <string name="pw_pasted">App Password pasted</string>
+    <string name="pw_clip_empty">Clipboard is empty — copy the App Password first</string>
     <string name="sender_note_configured">Sender is configured in this build. The call log is emailed to the destination above.</string>
 
     <string name="label_frequency">Sync frequency</string>
