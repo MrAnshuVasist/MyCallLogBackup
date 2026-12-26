@@ -27,8 +27,17 @@ object SecurePrefs {
         c.applicationContext.getSharedPreferences(FILE + "_fallback", Context.MODE_PRIVATE)
     }
 
-    fun getAppPassword(c: Context): String = prefs(c).getString(KEY_APP_PASSWORD, "") ?: ""
+    fun getAppPassword(c: Context): String = try {
+        prefs(c).getString(KEY_APP_PASSWORD, "") ?: ""
+    } catch (e: Exception) {
+        ""
+    }
 
-    fun setAppPassword(c: Context, v: String) =
-        prefs(c).edit().putString(KEY_APP_PASSWORD, v.trim()).apply()
+    fun setAppPassword(c: Context, v: String) {
+        try {
+            prefs(c).edit().putString(KEY_APP_PASSWORD, v.trim()).apply()
+        } catch (e: Exception) {
+            // Keystore unavailable; keep the app usable even if we cannot persist securely.
+        }
+    }
 }

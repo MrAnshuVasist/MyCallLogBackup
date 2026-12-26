@@ -40,11 +40,32 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnBattery: Button
     private val io = Executors.newSingleThreadExecutor()
 
+    private var uiReady = false
+    private var crashShown = false
+
     private val notifPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        try {
+            buildUi()
+        } catch (t: Throwable) {
+            showStartupError(t)
+        }
+    }
+
+    private fun buildUi() {
+        // If the previous run crashed, show the saved trace instead of the normal UI.
+        val crashFile = java.io.File(filesDir, App.CRASH_FILE)
+        if (crashFile.exists()) {
+            val trace = runCatching { crashFile.readText() }.getOrDefault("(could not read crash log)")
+            runCatching { crashFile.delete() }
+            crashShown = true
+            showStartupError(RuntimeException("Previous run crashed:\n$trace"))
+            return
+        }
+
         setContentView(R.layout.activity_main)
 
         findViewById<View>(R.id.rootLayout).applySystemBarInsets()
@@ -64,9 +85,9 @@ class MainActivity : AppCompatActivity() {
 
         bindFields()
         showFrequency()
-        // Register the background job so backups run automatically (default: Every hour).
-        SyncWorker.schedule(this)
-        requestNotificationPermission()
+        // These must never take the app down, so failures are logged, not thrown.
+        runCatching { SyncWorker.schedule(this) }
+        runCatching { requestNotificationPermission() }
 
         btnBattery.setOnClickListener { requestIgnoreBatteryOptimizations() }
 
@@ -78,12 +99,28 @@ class MainActivity : AppCompatActivity() {
                 else -> Frequency.MANUAL
             }
             Prefs.setFrequency(this, f)
-            SyncWorker.schedule(this)
+            runCatching { SyncWorker.schedule(this) }
         }
 
         btnSync.setOnClickListener { runSync() }
         findViewById<Button>(R.id.btnOpenAppPw).setOnClickListener { openAppPasswordPage() }
         findViewById<Button>(R.id.btnPastePw).setOnClickListener { pasteAppPassword() }
+        uiReady = true
+    }
+
+    /** If startup fails, show the error on screen instead of crashing, so it can be reported. */
+    private fun showStartupError(t: Throwable) {
+        val trace = android.util.Log.getStackTraceString(t)
+        val tv = TextView(this).apply {
+            text = "Startup error — please screenshot this:\n\n$trace"
+            setTextIsSelectable(true)
+            setPadding(40, 80, 40, 40)
+            setTextColor(0xFFFFFFFF.toInt())
+            setBackgroundColor(0xFF101418.toInt())
+            textSize = 12f
+        }
+        val scroll = android.widget.ScrollView(this).apply { addView(tv) }
+        setContentView(scroll)
     }
 
     private fun openAppPasswordPage() {
@@ -108,15 +145,16 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         // Show the rationale screen until the call log permission has been granted once.
-        if (!hasCallLogPermission() && !isFinishing) {
+        if (!crashShown && !hasCallLogPermission() && !isFinishing) {
             startActivity(Intent(this, RationaleActivity::class.java))
         }
     }
 
     override fun onResume() {
         super.onResume()
-        refreshLogs()
-        updateBatteryCard()
+        if (!uiReady) return
+        runCatching { refreshLogs() }
+        runCatching { updateBatteryCard() }
     }
 
     private fun requestNotificationPermission() {
