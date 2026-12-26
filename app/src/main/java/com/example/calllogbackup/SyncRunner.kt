@@ -7,7 +7,6 @@ import androidx.core.content.ContextCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import javax.mail.AuthenticationFailedException
 
 sealed class SyncOutcome {
     data class Success(val count: Int) : SyncOutcome()
@@ -22,12 +21,8 @@ object SyncRunner {
         val app = ctx.applicationContext
         val outcome = try {
             doSync(app)
-        } catch (e: AuthenticationFailedException) {
-            SyncOutcome.Failure(
-                "Gmail rejected the sign-in. Check the sender address and that the App Password " +
-                    "is correct and still active (create one at myaccount.google.com/apppasswords)."
-            )
         } catch (e: Exception) {
+            // SmtpException already carries Gmail's own reply text; others fall back to the class.
             SyncOutcome.Failure(e.message ?: e.javaClass.simpleName)
         }
 
@@ -54,15 +49,23 @@ object SyncRunner {
         val entries = CallLogReader.read(ctx, since)
         if (entries.isEmpty()) return SyncOutcome.Success(0)
 
-        // UTF-8 BOM so Excel opens non-ASCII names correctly.
-        val csv = "\uFEFF" + CallLogReader.toCsv(entries)
+        val rawCsv = CallLogReader.toCsv(entries)
+        // UTF-8 BOM so Excel opens non-ASCII names correctly in the attachment.
+        val csv = "\uFEFF" + rawCsv
         val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
+        // Include the data inline in the body too, so it arrives even if a mail client hides the
+        // attachment. Each sync only sends calls newer than the last backup, so this stays small.
+        val body = buildString {
+            append(entries.size).append(" call log entries backed up by My Call Log Backup.")
+            append("\n\n")
+            append(rawCsv)
+        }
         SmtpSender.send(
             senderEmail = config.senderEmail,
             appPassword = config.appPassword,
             to = config.destination,
             subject = "Call log backup - ${entries.size} entries",
-            body = "Attached: ${entries.size} call log entries backed up by My Call Log Backup.",
+            body = body,
             attachmentName = "call_log_$stamp.csv",
             attachment = csv.toByteArray(Charsets.UTF_8)
         )

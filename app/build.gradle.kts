@@ -50,18 +50,6 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
-
-    packaging {
-        resources {
-            excludes += setOf(
-                "META-INF/NOTICE.md",
-                "META-INF/LICENSE.md",
-                "META-INF/NOTICE",
-                "META-INF/LICENSE",
-                "META-INF/DEPENDENCIES"
-            )
-        }
-    }
 }
 
 dependencies {
@@ -69,8 +57,5 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
-
-    // SMTP e-mail (Jakarta/JavaMail, Android build). No Google Cloud setup needed.
-    implementation("com.sun.mail:android-mail:1.6.7")
-    implementation("com.sun.mail:android-activation:1.6.7")
+    // Mail is sent by a built-in SMTP client (SmtpSender) over TLS — no external mail library.
 }
